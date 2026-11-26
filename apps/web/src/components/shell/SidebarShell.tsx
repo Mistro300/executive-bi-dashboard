@@ -12,12 +12,14 @@ import {
   SolarIcon,
   type SolarIconName,
 } from "@/components/icons/SolarIcon";
+import { SettingsModal } from "./SettingsModal";
 
 export function SidebarShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { locale, t } = useThemeLocale();
   const { queryString } = useGlobalFilters();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const { data: filterMeta } = useQuery({
     queryKey: ["filters-options"],
@@ -109,7 +111,15 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
           </span>
         </div>
 
-        <div className="flex items-center justify-between gap-2 px-1">
+        <button
+          type="button"
+          onClick={() => {
+            setMobileNavOpen(false);
+            setSettingsOpen(true);
+          }}
+          aria-label={locale === "ar" ? "فتح الإعدادات" : "Open Settings"}
+          className="flex w-full items-center justify-between gap-2 rounded-xl px-2 py-1.5 text-start transition-colors hover:bg-subtle"
+        >
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-emerald-500 font-numeric text-xs font-bold text-white shadow-sm">
               NC
@@ -119,15 +129,15 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
                 {locale === "ar" ? "الإدارة التنفيذية" : "Executive Board"}
               </div>
               <div className="truncate text-[10px] text-ink-secondary">
-                CFO / VP Ops
+                {locale === "ar" ? "الإعدادات والنظام" : "Settings & System"}
               </div>
             </div>
           </div>
           <SolarIcon
             name="settings"
-            className="h-[18px] w-[18px] shrink-0 text-ink-secondary"
+            className="h-[19px] w-[19px] shrink-0 text-ink-secondary transition-transform duration-200 group-hover:rotate-45"
           />
-        </div>
+        </button>
       </div>
     </div>
   );
@@ -174,6 +184,9 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
           {children}
         </div>
       </div>
+
+      {/* Executive Settings Modal */}
+      <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </div>
   );
 }

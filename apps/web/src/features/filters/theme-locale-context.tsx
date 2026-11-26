@@ -16,11 +16,12 @@ interface ThemeLocaleContextValue {
 const ThemeLocaleContext = createContext<ThemeLocaleContextValue | null>(null);
 
 export function ThemeLocaleProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<NovaCloudThemeMode>("light");
+  // Default to Executive Dark matching the primary hero visual spec, with 1-click toggle to Light
+  const [theme, setTheme] = useState<NovaCloudThemeMode>("dark");
   const [locale, setLocale] = useState<Locale>("ar");
 
   useEffect(() => {
-    const savedTheme = window.localStorage.getItem("nc_bi_theme");
+    const savedTheme = window.localStorage.getItem("nc_bi_theme_v2");
     const savedLocale = window.localStorage.getItem("nc_bi_locale");
     if (savedTheme === "dark" || savedTheme === "light") setTheme(savedTheme);
     if (savedLocale === "en" || savedLocale === "ar") setLocale(savedLocale);
@@ -30,7 +31,7 @@ export function ThemeLocaleProvider({ children }: { children: React.ReactNode })
     const root = document.documentElement;
     root.dataset.theme = theme;
     root.classList.toggle("dark", theme === "dark");
-    window.localStorage.setItem("nc_bi_theme", theme);
+    window.localStorage.setItem("nc_bi_theme_v2", theme);
   }, [theme]);
 
   useEffect(() => {

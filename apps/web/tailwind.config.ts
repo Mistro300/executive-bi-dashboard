@@ -7,9 +7,16 @@ const config: Config = {
     extend: {
       colors: {
         canvas: "var(--nc-canvas)",
-        surface: "var(--nc-surface)",
+        sidebar: "var(--nc-sidebar)",
+        surface: {
+          DEFAULT: "var(--nc-surface)",
+          elevated: "var(--nc-surface-elevated)",
+        },
         subtle: "var(--nc-subtle)",
-        border: "var(--nc-border)",
+        border: {
+          DEFAULT: "var(--nc-border)",
+          strong: "var(--nc-border-strong)",
+        },
         action: {
           DEFAULT: "var(--nc-primary-action)",
           foreground: "var(--nc-primary-action-fg)",
@@ -41,14 +48,13 @@ const config: Config = {
       },
       fontFamily: {
         arabic: ["var(--font-arabic)", "IBM Plex Sans Arabic", "system-ui", "sans-serif"],
-        display: ["var(--font-display)", "DM Sans", "IBM Plex Sans Arabic", "sans-serif"],
-        sans: ["var(--font-sans)", "Inter", "IBM Plex Sans Arabic", "sans-serif"],
+        display: ["var(--font-display)", "Plus Jakarta Sans", "IBM Plex Sans Arabic", "sans-serif"],
+        sans: ["var(--font-sans)", "Plus Jakarta Sans", "IBM Plex Sans Arabic", "sans-serif"],
+        numeric: ["var(--font-display)", "Plus Jakarta Sans", "sans-serif"],
         mono: ["var(--font-mono)", "JetBrains Mono", "monospace"],
       },
-      height: {
-        header: "var(--nc-header-height)",
-      },
       width: {
+        sidebar: "var(--nc-sidebar-width)",
         drawer: "var(--nc-drawer-width)",
       },
       boxShadow: {

@@ -21,56 +21,53 @@ export interface NovaCloudPalette {
 }
 
 export const NOVACLOUD_CATEGORICAL_PALETTE = [
-  "#0369A1",
-  "#059669",
-  "#D97706",
-  "#7E22CE",
-  "#475569",
-  "#DC2626",
+  "#2563EB",
+  "#10B981",
+  "#F59E0B",
+  "#E11D48",
+  "#06B6D4",
+  "#6366F1",
 ] as const;
 
 export const NOVACLOUD_PALETTES: Record<NovaCloudThemeMode, NovaCloudPalette> = {
   light: {
-    canvas: "#F7F6F2",
+    canvas: "#F3F6FA",
     surface: "#FFFFFF",
-    subtle: "#EFECE6",
-    border: "#E4E1DA",
-    textPrimary: "#111318",
-    textSecondary: "#575B66",
-    positive: "#15803D",
-    negative: "#B91C1C",
-    neutral: "#475569",
-    actual: "#0369A1",
-    target: "#B45309",
-    gridline: "#E4E1DA",
-    tooltipBg: "#111318",
+    subtle: "#EDF2F7",
+    border: "#E2E9F1",
+    textPrimary: "#0F172A",
+    textSecondary: "#64748B",
+    positive: "#059669",
+    negative: "#E11D48",
+    neutral: "#64748B",
+    actual: "#2563EB",
+    target: "#D97706",
+    gridline: "#E2E8F0",
+    tooltipBg: "#0F172A",
     tooltipText: "#F8FAFC",
     categorical: NOVACLOUD_CATEGORICAL_PALETTE,
   },
   dark: {
-    canvas: "#0A0D12",
-    surface: "#12161F",
-    subtle: "#1A202C",
-    border: "#242B38",
+    canvas: "#0A1019",
+    surface: "#131C2A",
+    subtle: "#1B2638",
+    border: "rgba(148, 163, 184, 0.16)",
     textPrimary: "#F8FAFC",
     textSecondary: "#94A3B8",
-    positive: "#22C55E",
-    negative: "#F87171",
+    positive: "#34D399",
+    negative: "#FB7185",
     neutral: "#94A3B8",
     actual: "#38BDF8",
     target: "#FBBF24",
-    gridline: "#242B38",
-    tooltipBg: "#1A202C",
+    gridline: "rgba(148, 163, 184, 0.10)",
+    tooltipBg: "#0F172A",
     tooltipText: "#F8FAFC",
-    categorical: NOVACLOUD_CATEGORICAL_PALETTE,
+    categorical: ["#38BDF8", "#34D399", "#FBBF24", "#FB7185", "#22D3EE", "#818CF8"],
   },
 };
 
-export const CROSS_FILTER_DIMMED_OPACITY = 0.3;
+export const CROSS_FILTER_DIMMED_OPACITY = 0.28;
 
-/**
- * Returns the standard opacity for a data item when a Cross-Filter is active.
- */
 export function getCrossFilterItemOpacity(
   itemKey: string,
   activeKeys: readonly string[]
@@ -79,10 +76,24 @@ export function getCrossFilterItemOpacity(
   return activeKeys.includes(itemKey) ? 1 : CROSS_FILTER_DIMMED_OPACITY;
 }
 
-/**
- * Unified Apache ECharts theme object aligned with IBCS Monochrome Chrome
- * and NovaCloud Semantic Data Tokens.
- */
+export function createLinearGradient(
+  topColor: string,
+  bottomColor: string,
+  horizontal = false
+) {
+  return {
+    type: "linear" as const,
+    x: 0,
+    y: 0,
+    x2: horizontal ? 1 : 0,
+    y2: horizontal ? 0 : 1,
+    colorStops: [
+      { offset: 0, color: topColor },
+      { offset: 1, color: bottomColor },
+    ],
+  };
+}
+
 export function createNovaCloudEChartsTheme(mode: NovaCloudThemeMode) {
   const p = NOVACLOUD_PALETTES[mode];
 
@@ -90,13 +101,13 @@ export function createNovaCloudEChartsTheme(mode: NovaCloudThemeMode) {
     color: [...p.categorical],
     backgroundColor: "transparent",
     textStyle: {
-      fontFamily: "DM Sans, IBM Plex Sans Arabic, Inter, sans-serif",
+      fontFamily: "Plus Jakarta Sans, IBM Plex Sans Arabic, sans-serif",
       color: p.textPrimary,
     },
     title: {
       textStyle: {
         color: p.textPrimary,
-        fontWeight: 600,
+        fontWeight: 700,
         fontSize: 14,
       },
       subtextStyle: {
@@ -108,6 +119,7 @@ export function createNovaCloudEChartsTheme(mode: NovaCloudThemeMode) {
       textStyle: {
         color: p.textSecondary,
         fontSize: 12,
+        fontFamily: "IBM Plex Sans Arabic, Plus Jakarta Sans, sans-serif",
       },
       itemWidth: 12,
       itemHeight: 8,
@@ -117,11 +129,13 @@ export function createNovaCloudEChartsTheme(mode: NovaCloudThemeMode) {
       backgroundColor: p.tooltipBg,
       borderColor: p.border,
       borderWidth: 1,
-      padding: [10, 12],
+      padding: [10, 14],
+      extraCssText:
+        "border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,0.35); backdrop-filter: blur(8px);",
       textStyle: {
         color: p.tooltipText,
         fontSize: 12,
-        fontFamily: "Inter, IBM Plex Sans Arabic, sans-serif",
+        fontFamily: "Plus Jakarta Sans, IBM Plex Sans Arabic, sans-serif",
       },
       axisPointer: {
         lineStyle: {
@@ -135,17 +149,17 @@ export function createNovaCloudEChartsTheme(mode: NovaCloudThemeMode) {
           type: "dashed" as const,
         },
         shadowStyle: {
-          color: mode === "light" ? "rgba(17,19,24,0.04)" : "rgba(248,250,252,0.05)",
+          color: mode === "light" ? "rgba(15,23,42,0.04)" : "rgba(56,189,248,0.06)",
         },
       },
     },
     categoryAxis: {
-      axisLine: { show: true, lineStyle: { color: p.border } },
+      axisLine: { show: false },
       axisTick: { show: false },
       axisLabel: {
         color: p.textSecondary,
         fontSize: 11,
-        fontFamily: "JetBrains Mono, IBM Plex Sans Arabic, sans-serif",
+        fontFamily: "Plus Jakarta Sans, IBM Plex Sans Arabic, sans-serif",
       },
       splitLine: { show: false },
     },
@@ -155,7 +169,7 @@ export function createNovaCloudEChartsTheme(mode: NovaCloudThemeMode) {
       axisLabel: {
         color: p.textSecondary,
         fontSize: 11,
-        fontFamily: "JetBrains Mono, sans-serif",
+        fontFamily: "Plus Jakarta Sans, sans-serif",
       },
       splitLine: {
         show: true,
@@ -168,19 +182,16 @@ export function createNovaCloudEChartsTheme(mode: NovaCloudThemeMode) {
   };
 }
 
-/**
- * Shared ECharts base option defaults (synced crosshair, clean margins, responsive grid).
- */
 export function createBaseChartOption(mode: NovaCloudThemeMode): EChartsOption {
   const p = NOVACLOUD_PALETTES[mode];
   return {
-    animationDuration: 320,
+    animationDuration: 420,
     animationEasing: "cubicOut",
     grid: {
       top: 32,
-      right: 16,
-      bottom: 28,
-      left: 16,
+      right: 18,
+      bottom: 26,
+      left: 18,
       containLabel: true,
     },
     tooltip: {
@@ -197,21 +208,18 @@ export function createBaseChartOption(mode: NovaCloudThemeMode): EChartsOption {
   };
 }
 
-/**
- * Helper style for Target series (dashed amber line per IBCS design spec).
- */
 export function getTargetLineSeriesStyle(mode: NovaCloudThemeMode) {
-  const p = NOVACLOUD_PALETTES[mode];
+  const color = mode === "dark" ? "#FBBF24" : "#334155";
   return {
+    smooth: 0.4,
     lineStyle: {
-      color: p.target,
-      width: 2,
+      color,
+      width: 2.2,
       type: "dashed" as const,
     },
     itemStyle: {
-      color: p.target,
+      color,
     },
-    symbol: "circle",
-    symbolSize: 6,
+    symbol: "none",
   };
 }

@@ -2,14 +2,19 @@
 
 import React, { useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, Building2, Calendar, ShieldAlert, User, X } from "lucide-react";
 import type { EChartsOption } from "echarts";
 import { biApi } from "@/services/api-client";
 import { useThemeLocale } from "@/features/filters/theme-locale-context";
 import { formatCurrency, formatPercent } from "@/lib/formatters";
-import { NOVACLOUD_PALETTES, createBaseChartOption } from "@/lib/echarts-theme";
+import {
+  NOVACLOUD_PALETTES,
+  createBaseChartOption,
+  createLinearGradient,
+} from "@/lib/echarts-theme";
 import { EChartBox } from "@/components/charts/EChartBox";
 import { ChartPanelSkeleton, ErrorStatePanel } from "@/components/shell/WidgetStates";
+import { SolarIcon } from "@/components/icons/SolarIcon";
+import { getAccountMonogram, getAvatarGradient } from "./AccountDetailPanel";
 
 interface AccountDetailDrawerProps {
   customerKey: number | null;
@@ -42,7 +47,7 @@ export function AccountDetailDrawer({
     const hist = query.data?.monthly_history ?? [];
     return {
       ...createBaseChartOption(theme),
-      grid: { top: 28, right: 44, bottom: 26, left: 52 },
+      grid: { top: 30, right: 44, bottom: 26, left: 52 },
       legend: {
         top: 0,
         data: [t.accounts.colMrr, t.accounts.colMargin],
@@ -69,16 +74,19 @@ export function AccountDetailDrawer({
           name: t.accounts.colMrr,
           type: "bar",
           data: hist.map((h) => h.ending_mrr),
-          itemStyle: { color: palette.actual, borderRadius: [3, 3, 0, 0] },
+          itemStyle: {
+            color: createLinearGradient("#38BDF8", "#2563EB"),
+            borderRadius: [5, 5, 0, 0],
+          },
           barMaxWidth: 20,
         },
         {
           name: t.accounts.colMargin,
           type: "line",
           yAxisIndex: 1,
-          smooth: true,
+          smooth: 0.4,
           data: hist.map((h) => h.gross_margin_pct),
-          lineStyle: { color: palette.positive, width: 2 },
+          lineStyle: { color: palette.positive, width: 2.5 },
           itemStyle: { color: palette.positive },
         },
       ],
@@ -90,14 +98,16 @@ export function AccountDetailDrawer({
   const profile = query.data?.profile;
 
   const statusBadgeClass = (status: string) => {
-    if (status === "ACTIVE") return "bg-semantic-positive-soft text-semantic-positive";
-    if (status === "AT_RISK") return "bg-semantic-target-soft text-semantic-target";
-    return "bg-semantic-negative-soft text-semantic-negative";
+    if (status === "ACTIVE")
+      return "bg-semantic-positive-soft text-semantic-positive border border-semantic-positive/30";
+    if (status === "AT_RISK")
+      return "bg-semantic-target-soft text-semantic-target border border-semantic-target/30";
+    return "bg-semantic-negative-soft text-semantic-negative border border-semantic-negative/30";
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <aside
@@ -107,49 +117,58 @@ export function AccountDetailDrawer({
         onClick={(e) => e.stopPropagation()}
         className="flex h-full w-full max-w-[560px] flex-col border-s border-border bg-surface shadow-drawer"
       >
-        {/* Drawer Header */}
+        {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-xs text-ink-secondary">
-                {profile?.account_code ?? `#${customerKey}`}
-              </span>
-              {profile && (
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${statusBadgeClass(profile.account_status)}`}
-                >
-                  {t.accounts[profile.account_status]}
+          <div className="flex items-center gap-3 min-w-0">
+            {profile && (
+              <div
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${getAvatarGradient(profile.customer_key)} font-numeric text-sm font-extrabold text-white`}
+              >
+                {getAccountMonogram(profile.account_name)}
+              </div>
+            )}
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-xs text-ink-secondary">
+                  {profile?.account_code ?? `#${customerKey}`}
                 </span>
+                {profile && (
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${statusBadgeClass(profile.account_status)}`}
+                  >
+                    {t.accounts[profile.account_status]}
+                  </span>
+                )}
+              </div>
+              <h2 className="mt-0.5 truncate font-display text-lg font-bold text-ink-primary">
+                {profile?.account_name ?? t.accounts.drawerTitle}
+              </h2>
+              {profile && (
+                <p className="text-xs text-ink-secondary">
+                  {profile.region} · {profile.country} · {profile.segment} ·{" "}
+                  {profile.plan_name}
+                </p>
               )}
             </div>
-            <h2 className="mt-1 truncate font-display text-lg font-bold text-ink-primary">
-              {profile?.account_name ?? t.accounts.drawerTitle}
-            </h2>
-            {profile && (
-              <p className="text-xs text-ink-secondary">
-                {profile.region} · {profile.country} · {profile.segment} ·{" "}
-                {profile.plan_name}
-              </p>
-            )}
           </div>
 
           <button
             type="button"
             onClick={onClose}
             aria-label={t.filters.close}
-            className="rounded-md p-1.5 text-ink-secondary transition-colors hover:bg-subtle hover:text-ink-primary"
+            className="rounded-lg p-1.5 text-ink-secondary transition-colors hover:bg-subtle hover:text-ink-primary"
           >
-            <X className="h-4 w-4" />
+            <SolarIcon name="close-circle" className="h-5 w-5" />
           </button>
         </div>
 
-        {/* Drawer Body */}
+        {/* Body */}
         <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
           {query.isLoading ? (
             <div className="space-y-4">
               <div className="grid grid-cols-3 gap-3">
                 {[0, 1, 2].map((i) => (
-                  <div key={i} className="h-20 animate-pulse rounded-lg bg-subtle" />
+                  <div key={i} className="h-20 animate-pulse rounded-xl bg-subtle" />
                 ))}
               </div>
               <ChartPanelSkeleton height={220} />
@@ -162,12 +181,14 @@ export function AccountDetailDrawer({
             />
           ) : profile ? (
             <>
-              {/* At-Risk Alert Banner */}
               {profile.risk_reason && (
-                <div className="flex items-start gap-2.5 rounded-lg border border-semantic-target/35 bg-semantic-target-soft p-3 text-xs">
-                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-semantic-target" />
+                <div className="flex items-start gap-2.5 rounded-xl border border-semantic-target/35 bg-semantic-target-soft p-3 text-xs">
+                  <SolarIcon
+                    name="shield-warning"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-semantic-target"
+                  />
                   <div>
-                    <div className="font-semibold text-ink-primary">
+                    <div className="font-bold text-ink-primary">
                       {t.accounts.riskReason}
                     </div>
                     <div className="mt-0.5 text-ink-secondary">
@@ -177,77 +198,73 @@ export function AccountDetailDrawer({
                 </div>
               )}
 
-              {/* Summary Metric Strip */}
               <div className="grid grid-cols-3 gap-3">
-                <div className="rounded-lg border border-border bg-subtle/40 p-3">
+                <div className="rounded-xl border border-border bg-subtle/40 p-3">
                   <div className="text-[11px] text-ink-secondary">
                     {t.accounts.currentMrr}
                   </div>
-                  <div className="mt-1 font-display text-lg font-bold tabular-nums text-ink-primary">
+                  <div className="font-numeric mt-1 text-lg font-extrabold text-ink-primary">
                     {formatCurrency(profile.current_mrr, false)}
                   </div>
                 </div>
-                <div className="rounded-lg border border-border bg-subtle/40 p-3">
+                <div className="rounded-xl border border-border bg-subtle/40 p-3">
                   <div className="text-[11px] text-ink-secondary">
                     {t.accounts.lifetimeRevenue}
                   </div>
-                  <div className="mt-1 font-display text-lg font-bold tabular-nums text-ink-primary">
+                  <div className="font-numeric mt-1 text-lg font-extrabold text-ink-primary">
                     {formatCurrency(profile.lifetime_revenue, true)}
                   </div>
                 </div>
-                <div className="rounded-lg border border-border bg-subtle/40 p-3">
+                <div className="rounded-xl border border-border bg-subtle/40 p-3">
                   <div className="text-[11px] text-ink-secondary">
                     {t.accounts.healthScore}
                   </div>
-                  <div className="mt-1 flex items-baseline gap-1 font-display text-lg font-bold tabular-nums text-ink-primary">
+                  <div className="font-numeric mt-1 flex items-baseline gap-1 text-lg font-extrabold text-ink-primary">
                     <span>{profile.health_score}</span>
                     <span className="text-xs font-normal text-ink-secondary">/100</span>
                   </div>
                 </div>
               </div>
 
-              {/* Account Metadata Grid */}
-              <div className="grid grid-cols-2 gap-2.5 rounded-lg border border-border bg-canvas/50 p-3 text-xs">
+              <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-border bg-subtle/30 p-3.5 text-xs">
                 <div className="flex items-center gap-2">
-                  <User className="h-3.5 w-3.5 text-ink-secondary" />
+                  <SolarIcon name="users-group-rounded" className="h-4 w-4 text-ink-secondary" />
                   <span className="text-ink-secondary">{t.accounts.rep}:</span>
-                  <span className="font-medium text-ink-primary">{profile.rep_name}</span>
+                  <span className="font-semibold text-ink-primary">{profile.rep_name}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Calendar className="h-3.5 w-3.5 text-ink-secondary" />
+                  <SolarIcon name="calendar" className="h-4 w-4 text-ink-secondary" />
                   <span className="text-ink-secondary">{t.accounts.cohort}:</span>
-                  <span className="font-mono-date font-medium text-ink-primary">
+                  <span className="font-mono-date font-semibold text-ink-primary">
                     {profile.cohort_month}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Building2 className="h-3.5 w-3.5 text-ink-secondary" />
+                  <SolarIcon name="buildings-2" className="h-4 w-4 text-ink-secondary" />
                   <span className="text-ink-secondary">{t.accounts.industry}:</span>
-                  <span className="font-medium text-ink-primary">{profile.industry}</span>
+                  <span className="font-semibold text-ink-primary">{profile.industry}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-ink-secondary">{t.accounts.contract}:</span>
-                  <span className="font-medium text-ink-primary">
+                  <span className="font-numeric font-semibold text-ink-primary">
                     {profile.contract_type} ({formatPercent(profile.current_gross_margin_pct, 1)})
                   </span>
                 </div>
               </div>
 
-              {/* Monthly MRR & Margin History Chart */}
-              <div className="rounded-lg border border-border bg-surface p-3">
-                <h3 className="mb-2 text-xs font-semibold text-ink-primary">
+              <div className="rounded-xl border border-border bg-subtle/25 p-3.5">
+                <h3 className="mb-2 text-xs font-bold text-ink-primary">
                   {t.accounts.mrrHistory}
                 </h3>
                 <EChartBox option={historyOption} height={220} />
               </div>
 
-              {/* Churn & Downgrade Events Log */}
               <div>
-                <h3 className="mb-2 text-xs font-semibold text-ink-primary">
+                <h3 className="mb-2 text-xs font-bold text-ink-primary">
                   {t.accounts.churnEventsLog}
                 </h3>
                 {(query.data?.events.length ?? 0) === 0 ? (
-                  <p className="rounded-lg border border-dashed border-border bg-subtle/30 p-3 text-xs text-ink-secondary">
+                  <p className="rounded-xl border border-dashed border-border bg-subtle/30 p-3.5 text-xs text-ink-secondary">
                     {t.accounts.noEvents}
                   </p>
                 ) : (
@@ -255,12 +272,15 @@ export function AccountDetailDrawer({
                     {query.data?.events.map((ev) => (
                       <div
                         key={ev.churn_event_id}
-                        className="flex items-start justify-between gap-3 rounded-lg border border-semantic-negative/25 bg-semantic-negative-soft p-3 text-xs"
+                        className="flex items-start justify-between gap-3 rounded-xl border border-semantic-negative/30 bg-semantic-negative-soft p-3 text-xs"
                       >
                         <div className="flex items-start gap-2">
-                          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-semantic-negative" />
+                          <SolarIcon
+                            name="danger-triangle"
+                            className="mt-0.5 h-4 w-4 shrink-0 text-semantic-negative"
+                          />
                           <div>
-                            <div className="font-semibold text-ink-primary">
+                            <div className="font-bold text-ink-primary">
                               {ev.event_type === "FULL_CHURN" ? "Full Churn" : "Downgrade"} —{" "}
                               {ev.churn_reason}
                             </div>
@@ -279,7 +299,7 @@ export function AccountDetailDrawer({
                         </div>
                         <div
                           dir="ltr"
-                          className="shrink-0 font-mono text-xs font-bold tabular-nums text-semantic-negative"
+                          className="font-numeric shrink-0 text-xs font-extrabold text-semantic-negative"
                         >
                           -{formatCurrency(ev.lost_mrr, false)}
                         </div>

@@ -1,0 +1,26 @@
+{
+  "name": "novacloud-bi-monorepo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "NovaCloud Systems Executive BI Dashboard Monorepo",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev:api": "pnpm --filter @novacloud/api dev",
+    "dev:web": "pnpm --filter @novacloud/web dev",
+    "build": "pnpm -r build",
+    "build:cf": "pnpm --filter @novacloud/shared-contracts build && pnpm --filter @novacloud/web build",
+    "typecheck": "pnpm -r typecheck",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:migrate": "pnpm --filter @novacloud/api db:migrate",
+    "db:seed": "pnpm --filter @novacloud/api db:seed",
+    "db:export-snapshot": "pnpm --filter @novacloud/api exec tsx src/db/export-cf-snapshot.ts"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2"
+  }
+}

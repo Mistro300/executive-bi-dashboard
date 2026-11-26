@@ -1,0 +1,13 @@
+node_modules/
+.next/
+apps/web/out/
+apps/api/.data/
+.wrangler/
+dist/
+build/
+.env
+.env.local
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+Executive_BI_Dashboard_Plan_UI_Handoff.pdf
